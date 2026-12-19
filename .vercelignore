@@ -1,0 +1,8 @@
+# Không đưa lên Vercel: bí mật, bản sao lưu, file sinh ra khi chạy script
+tools/
+backups/
+slides/_shots/
+slides/*.pptx
+slides/assets/icons-png/
+__pycache__/
+*.md
