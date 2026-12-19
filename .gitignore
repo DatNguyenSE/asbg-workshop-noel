@@ -1,0 +1,11 @@
+# Bí mật Google OAuth, tuyệt đối không đưa lên GitHub
+tools/credentials.json
+tools/token.json
+
+# Bản sao lưu Google Doc
+backups/
+
+# File sinh ra khi chạy script
+slides/_shots/
+slides/*.pptx
+__pycache__/

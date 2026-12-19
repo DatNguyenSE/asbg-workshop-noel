@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASBG FPT - Workshop & Giao lưu Giáng sinh</title>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/icons/style.css">
+<style>
+  :root {
+    --bg: #0d1626;
+    --bg-2: #142039;
+    --bg-3: #1b2a48;
+    --line: rgba(226, 236, 255, 0.09);
+    --ink: #f2f5fa;
+    --muted: #a3b2ca;
+    --accent: #ff9a1f;
+    --accent-ink: #1a1203;
+    --radius: 22px;
+    --display: "Anton", "Be Vietnam Pro", sans-serif;
+    --body: "Be Vietnam Pro", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); overflow: hidden; }
+  body { font-family: var(--body); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  .stage {
+    position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+    transform-origin: center center; z-index: 2;
+    background:
+      radial-gradient(1100px 700px at 100% 0%, rgba(80, 130, 230, 0.10), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(80, 130, 230, 0.10), transparent 60%),
+      var(--bg);
+    overflow: hidden;
+  }
+  .bar { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: var(--accent); transform-origin: left; transition: transform .5s cubic-bezier(.16,1,.3,1); z-index: 3; }
+  .brand { position: absolute; left: 120px; bottom: 44px; font-size: 22px; font-weight: 700; color: var(--muted); z-index: 3; display: flex; align-items: center; gap: 10px; }
+  .brand i { color: var(--accent); font-size: 26px; }
+
+  .slide { position: absolute; inset: 0; padding: 110px 120px 120px; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s; }
+  .slide.active { opacity: 1; visibility: visible; }
+
+  .anim { opacity: 0; transform: translateY(28px); }
+  .slide.active .anim { animation: rise .7s cubic-bezier(.16,1,.3,1) forwards; animation-delay: calc(var(--d, 0) * 90ms + 80ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  h1, h2, .display { font-family: var(--display); font-weight: 400; line-height: 1.24; letter-spacing: 0.5px; text-transform: uppercase; }
+  h1 { font-size: 150px; }
+  h2 { font-size: 104px; }
+  h3 { font-family: var(--display); font-weight: 400; font-size: 52px; line-height: 1.3; text-transform: uppercase; letter-spacing: .5px; }
+  .hl { color: var(--accent); }
+  .lead { font-size: 40px; line-height: 1.5; color: var(--muted); max-width: 30ch; }
+  .lead strong { color: var(--ink); font-weight: 700; }
+  p, li { font-size: 34px; line-height: 1.5; }
+  .muted { color: var(--muted); }
+  .kicker { font-size: 26px; font-weight: 800; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 28px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: center; flex: 1; }
+  .split.wide-left { grid-template-columns: 1.15fr 0.85fr; }
+  .split.wide-right { grid-template-columns: 0.85fr 1.15fr; }
+  .center { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .stack > * + * { margin-top: 36px; }
+
+  /* Memes */
+  .meme { position: relative; border-radius: var(--radius); overflow: hidden; background: #fff; box-shadow: 0 40px 90px rgba(2, 6, 16, 0.55), 0 0 0 1px var(--line); }
+  .meme img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .meme.tilt-l { transform: rotate(-2deg); }
+  .meme.tilt-r { transform: rotate(2deg); }
+  .cap, .tag {
+    position: absolute; text-align: center; font-family: var(--display); text-transform: uppercase;
+    color: #fff; letter-spacing: 1px; line-height: 1.3;
+    text-shadow:
+      3px 3px 0 #0b0b0b, -3px 3px 0 #0b0b0b, 3px -3px 0 #0b0b0b, -3px -3px 0 #0b0b0b,
+      0 4px 0 #0b0b0b, 0 -4px 0 #0b0b0b, 4px 0 0 #0b0b0b, -4px 0 0 #0b0b0b,
+      0 8px 18px rgba(0, 0, 0, .45);
+  }
+  .cap { left: 28px; right: 28px; font-size: 58px; }
+  .cap.top { top: 26px; }
+  .cap.bottom { bottom: 26px; }
+  .cap.ink, .tag.ink { color: #111; text-shadow: none; }
+  .tag { font-size: 46px; }
+
+  /* Lists */
+  .ticks { list-style: none; }
+  .ticks li { display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: start; }
+  .ticks li + li { margin-top: 26px; }
+  .ticks i { font-size: 44px; color: var(--accent); margin-top: 4px; }
+  .ticks.bad i { color: #ff6b6b; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 14px; padding: 18px 30px; border-radius: 999px; background: var(--bg-3); border: 1px solid var(--line); font-size: 32px; font-weight: 700; }
+  .chip i { color: var(--accent); font-size: 36px; }
+
+  .card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 40px; }
+  .card.accent { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .card.accent .muted { color: rgba(26, 18, 3, 0.72); }
+
+  .num { font-family: var(--display); color: var(--accent); }
+
+  /* Agenda */
+  .agenda { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin-top: 64px; }
+  .agenda .card { padding: 34px 36px; }
+  .agenda .t { font-family: var(--display); font-size: 54px; color: var(--accent); }
+  .agenda .l { font-size: 32px; font-weight: 700; margin-top: 6px; }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 60px; }
+  .steps .card { display: grid; grid-template-columns: 76px 1fr; gap: 18px; align-items: start; padding: 36px; }
+  .steps .n { font-family: var(--display); font-size: 70px; line-height: 1; color: var(--accent); }
+  .steps p { font-size: 31px; }
+  .steps code { font-family: var(--body); font-weight: 800; color: var(--ink); }
+
+  /* Services bento */
+  .services { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; margin-top: 48px; flex: 1; }
+  .svc { grid-column: span 3; display: flex; flex-direction: column; gap: 10px; padding: 32px 34px; }
+  .svc.w4 { grid-column: span 4; }
+  .svc i { font-size: 58px; color: var(--accent); }
+  .svc .name { font-family: var(--display); font-size: 46px; text-transform: uppercase; line-height: 1.15; }
+  .svc .what { font-size: 27px; line-height: 1.4; color: var(--muted); }
+  .svc .like { font-size: 27px; font-weight: 700; margin-top: auto; }
+  .svc.accent i, .svc.accent .name { color: var(--accent-ink); }
+  .svc.accent .what { color: rgba(26, 18, 3, 0.75); }
+
+  .big-num { font-family: var(--display); font-size: 220px; line-height: 1.1; color: var(--accent); }
+  .eq { display: grid; grid-template-columns: auto auto auto; column-gap: 40px; align-items: start; }
+  .eq .big-num { font-size: 180px; }
+  .eq .op { font-family: var(--display); font-size: 120px; color: var(--muted); line-height: 1.65; }
+  .eq .cell .label { font-size: 28px; color: var(--muted); font-weight: 700; margin-top: 4px; max-width: 15ch; line-height: 1.4; }
+
+  .placeholder { border: 3px dashed rgba(226, 236, 255, 0.25); border-radius: var(--radius); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 28px; font-weight: 700; gap: 10px; text-align: center; }
+  .placeholder i { font-size: 64px; color: var(--accent); }
+
+  .people { display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px; margin-top: 56px; }
+  .person { text-align: center; }
+  .person .ph { aspect-ratio: 1; border-radius: 50%; border: 3px dashed rgba(226, 236, 255, 0.25); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 24px; font-weight: 700; }
+  .person .nm { font-size: 30px; font-weight: 800; margin-top: 18px; }
+  .person .rl { font-size: 24px; color: var(--muted); margin-top: 4px; }
+  .person.mentor .ph { border-color: var(--accent); }
+  .person.mentor .rl { color: var(--accent); }
+
+  .ghost-icon { position: absolute; color: var(--ink); opacity: .05; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .anim, .slide.active .anim { animation: none; opacity: 1; transform: none; }
+    .slide { transition: none; }
+    #snow { display: none; }
+  }
+
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    html, body { overflow: visible; height: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #snow, .hint { display: none; }
+    .stage { position: static; transform: none !important; height: auto; background: none; overflow: visible; }
+    .bar, .brand { display: none; }
+    .slide { position: relative; opacity: 1; visibility: visible; width: 1920px; height: 1080px; break-after: page; background: var(--bg); overflow: hidden; }
+    .anim { opacity: 1; transform: none; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="stage" id="stage">
+
+  <!-- 1. Mở đầu -->
+  <section class="slide">
+    <i class="ph-bold ph-snowflake ghost-icon" style="font-size:720px; right:-120px; top:120px;"></i>
+    <div class="center" style="align-items:flex-start; text-align:left;">
+      <div class="kicker anim">AWS Student Builder Group FPT</div>
+      <h1 class="anim" style="--d:1">Workshop &amp;<br><span class="hl">Giao lưu Giáng sinh</span></h1>
+      <p class="lead anim" style="--d:2; margin-top:40px; max-width:none;">16:00, thứ 3, ngày 22/12. Học cloud từ con số 0, chơi game và nhận quà.</p>
+    </div>
+  </section>
+
+  <!-- 2. Chương trình -->
+  <section class="slide">
+    <h2 class="anim">Chiều nay có gì?</h2>
+    <div class="agenda">
+      <div class="card anim" style="--d:1"><div class="t">16:00</div><div class="l">Khai mạc, giới thiệu CLB</div></div>
+      <div class="card anim" style="--d:2"><div class="t">16:25</div><div class="l">Game 1: Hai sự thật, một lời nói dối</div></div>
+      <div class="card anim" style="--d:3"><div class="t">16:45</div><div class="l">Tạo tài khoản AWS, nhận credit</div></div>
+      <div class="card anim" style="--d:4"><div class="t">17:25</div><div class="l">Game 2: Quiz Kahoot</div></div>
+      <div class="card anim" style="--d:5"><div class="t">17:40</div><div class="l">Mentor chia sẻ</div></div>
+      <div class="card anim" style="--d:6"><div class="t">18:00</div><div class="l">Hỏi đáp, kế hoạch kỳ tới</div></div>
+      <div class="card anim" style="--d:7"><div class="t">18:15</div><div class="l">Game 3: Vẽ đoán dịch vụ AWS</div></div>
+      <div class="card accent anim" style="--d:8"><div class="t" style="color:var(--accent-ink)">18:30</div><div class="l">Tổng kết điểm và phát quà</div></div>
+    </div>
+  </section>
+
+  <!-- 3. Hai đội -->
+  <section class="slide">
+    <div class="split wide-right">
+      <div class="stack">
+        <h2 class="anim">Đội 1<br><span class="hl">vs</span> Đội 2</h2>
+        <p class="lead anim" style="--d:1">Mỗi game, mỗi câu trả lời đúng đều có điểm. Cuối buổi, <strong>đội nhiều điểm hơn nhận quà lớn.</strong></p>
+      </div>
+      <figure class="meme anim tilt-r" style="--d:2; aspect-ratio:680/438;">
+        <img src="assets/memes/yelling-cat.jpg" alt="Meme người phụ nữ chỉ tay hét vào con mèo trắng">
+        <span class="tag ink" style="left:4%; width:44%; top:3%;">Đội 1</span>
+        <span class="tag ink" style="right:4%; width:44%; top:3%;">Đội 2</span>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4. ASBG là gì -->
+  <section class="slide">
+    <div class="split wide-left">
+      <div class="stack">
+        <h2 class="anim">ASBG FPT<br>là gì?</h2>
+        <p class="lead anim" style="--d:1">Nhóm sinh viên FPT cùng học và thực hành cloud với AWS. Chưa biết gì cũng không sao, mình bắt đầu từ số 0.</p>
+      </div>
+      <ul class="ticks">
+        <li class="anim" style="--d:2"><i class="ph-bold ph-users-three"></i><span>Học cùng nhau, làm dự án cùng nhau</span></li>
+        <li class="anim" style="--d:3"><i class="ph-bold ph-certificate"></i><span>Mục tiêu kỳ này: chứng chỉ <strong>AWS Cloud Practitioner</strong></span></li>
+        <li class="anim" style="--d:4"><i class="ph-bold ph-chalkboard-teacher"></i><span>Học miễn phí, có mentor hướng dẫn</span></li>
+        <li class="anim" style="--d:5"><i class="ph-bold ph-briefcase"></i><span>Có dự án thật để đưa vào CV</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Core team & mentor -->
+  <section class="slide">
+    <h2 class="anim">Những người đứng sau<br><span class="hl">ASBG FPT</span></h2>
+    <div class="people">
+      <div class="person anim" style="--d:1"><div class="ph">Ảnh</div><div class="nm">[Tên]</div><div class="rl">[Vai trò]</div></div>
+      <div class="person anim" style="--d:2"><div class="ph">Ảnh</div><div class="nm">[Tên]</div><div class="rl">[Vai trò]</div></div>
+      <div class="person anim" style="--d:3"><div class="ph">Ảnh</div><div class="nm">[Tên]</div><div class="rl">[Vai trò]</div></div>
+      <div class="person anim" style="--d:4"><div class="ph">Ảnh</div><div class="nm">[Tên]</div><div class="rl">[Vai trò]</div></div>
+      <div class="person mentor anim" style="--d:5"><div class="ph">Ảnh</div><div class="nm">[Tên]</div><div class="rl">Mentor</div></div>
+      <div class="person mentor anim" style="--d:6"><div class="ph">Ảnh</div><div class="nm">[Tên]</div><div class="rl">Mentor</div></div>
+    </div>
+  </section>
+
+  <!-- 6. Game 1 -->
+  <section class="slide">
+    <div class="split">
+      <div class="stack">
+        <div class="kicker anim">Game 1</div>
+        <h2 class="anim" style="--d:1; font-size:92px;">Hai sự thật,<br><span class="hl">một lời nói dối</span></h2>
+        <ul class="ticks">
+          <li class="anim" style="--d:2"><i class="ph-bold ph-pencil-simple"></i><span>Viết 3 điều về bản thân: 2 thật, 1 sai</span></li>
+          <li class="anim" style="--d:3"><i class="ph-bold ph-magnifying-glass"></i><span>Đội bên kia đoán điều nào là nói dối</span></li>
+          <li class="anim" style="--d:4"><i class="ph-bold ph-trophy"></i><span>Đoán đúng +1 điểm. Đoán sai thì đội người đọc +1</span></li>
+        </ul>
+      </div>
+      <figure class="meme anim tilt-l" style="--d:3; aspect-ratio:923/768;">
+        <img src="assets/memes/monkey-puppet.jpg" alt="Meme con khỉ bông liếc mắt sang bên">
+        <span class="cap top ink" style="font-size:50px; top:3%;">Khi nghe bạn kể "mình từng ăn 5 bát phở một lần"</span>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7. Chụp ảnh -->
+  <section class="slide">
+    <div class="center">
+      <i class="ph-bold ph-camera anim" style="font-size:180px; color:var(--accent);"></i>
+      <h1 class="anim" style="--d:1; margin-top:30px;">Chụp ảnh chung<br>lần 1</h1>
+      <p class="lead anim" style="--d:2; margin-top:30px;">Xong thì về chỗ, mở laptop chuẩn bị workshop nhé.</p>
+    </div>
+  </section>
+
+  <!-- 8. Trước khi biết cloud -->
+  <section class="slide">
+    <div class="split wide-right">
+      <figure class="meme anim tilt-l" style="aspect-ratio:720/709;">
+        <img src="assets/memes/sad-pablo.jpg" alt="Meme Pablo ngồi buồn một mình">
+        <span class="cap bottom" style="font-size:52px;">Có ý tưởng dự án, không có máy để chạy</span>
+      </figure>
+      <div class="stack">
+        <h2 class="anim" style="--d:1">Trước khi<br>biết <span class="hl">Cloud</span></h2>
+        <ul class="ticks bad">
+          <li class="anim" style="--d:2"><i class="ph-bold ph-x-circle"></i><span>Mua máy chủ hết cả tiền học bổng</span></li>
+          <li class="anim" style="--d:3"><i class="ph-bold ph-x-circle"></i><span>Cúp điện, mất mạng là web sập</span></li>
+          <li class="anim" style="--d:4"><i class="ph-bold ph-x-circle"></i><span>Máy hỏng thì tự ôm đi sửa</span></li>
+          <li class="anim" style="--d:5"><i class="ph-bold ph-x-circle"></i><span>Ý tưởng nằm mãi trong note điện thoại</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Sau khi biết cloud -->
+  <section class="slide">
+    <div class="split wide-left">
+      <div class="stack">
+        <h2 class="anim">Sau khi<br>biết <span class="hl">Cloud</span></h2>
+        <p class="lead anim" style="--d:1">Bấm vài nút là có máy chạy. Ý tưởng nào cũng thử được:</p>
+        <div class="chips">
+          <span class="chip anim" style="--d:2"><i class="ph-bold ph-coffee"></i>Web bán trà sữa</span>
+          <span class="chip anim" style="--d:3"><i class="ph-bold ph-robot"></i>Chatbot AI cho lớp</span>
+          <span class="chip anim" style="--d:4"><i class="ph-bold ph-qr-code"></i>App điểm danh</span>
+          <span class="chip anim" style="--d:5"><i class="ph-bold ph-alarm"></i>Bot nhắc deadline</span>
+          <span class="chip anim" style="--d:6"><i class="ph-bold ph-user-focus"></i>Portfolio cá nhân</span>
+        </div>
+      </div>
+      <figure class="meme anim tilt-r" style="--d:2; aspect-ratio:600/400;">
+        <img src="assets/memes/leo-cheers.jpg" alt="Meme Leonardo DiCaprio nâng ly">
+        <span class="cap bottom" style="font-size:50px;">Deploy xong project đầu tiên</span>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 10. Cloud là gì -->
+  <section class="slide">
+    <div class="split">
+      <figure class="meme anim tilt-l" style="aspect-ratio:1587/1425;">
+        <img src="assets/memes/pigeon.jpg" alt="Meme chàng trai chỉ vào con bướm">
+        <span class="tag" style="left:8%; top:30%; width:40%;">Sinh viên năm nhất</span>
+        <span class="tag" style="right:2%; top:4%; width:36%;">Đám mây trên trời</span>
+        <span class="cap bottom" style="font-size:56px;">Đây có phải là Cloud?</span>
+      </figure>
+      <div class="stack">
+        <div class="kicker anim" style="--d:1">Không hẳn</div>
+        <h3 class="anim" style="--d:2; font-size:72px;">Cloud là <span class="hl">thuê máy tính</span> của người khác qua internet, thay vì tự mua.</h3>
+        <p class="lead anim" style="--d:3">Dùng bao nhiêu trả bấy nhiêu, không dùng nữa thì tắt. <strong>AWS</strong> là dịch vụ cloud của Amazon.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Credit -->
+  <section class="slide">
+    <div class="split wide-left">
+      <div class="stack">
+        <h2 class="anim">AWS tặng tiền<br>cho người mới</h2>
+        <div class="eq anim" style="--d:1">
+          <div class="cell"><div class="big-num">$100</div><div class="label">ngay khi tạo tài khoản</div></div>
+          <div class="op">+</div>
+          <div class="cell"><div class="big-num">$100</div><div class="label">làm hoạt động khám phá, $20 mỗi cái</div></div>
+        </div>
+        <p class="lead anim" style="--d:2; max-width:none;">Tối đa <strong>$200 credit</strong>, dùng trong <strong>6 tháng</strong>.</p>
+      </div>
+      <figure class="meme anim tilt-r" style="--d:2; aspect-ratio:500/281;">
+        <img src="assets/memes/fry-money.jpg" alt="Meme Fry cầm tiền">
+        <span class="cap top" style="font-size:44px;">Nghe AWS cho $200</span>
+        <span class="cap bottom" style="font-size:52px;">Đưa đây!</span>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 12. Free plan -->
+  <section class="slide">
+    <div class="split">
+      <figure class="meme anim" style="aspect-ratio:1/1; max-height:820px; justify-self:center; width:100%; max-width:820px;">
+        <img src="assets/memes/drake.jpg" alt="Meme Drake từ chối rồi đồng ý">
+        <span class="cap ink" style="left:52%; right:3%; top:16%; font-size:54px;">Paid plan khi mới học</span>
+        <span class="cap ink" style="left:52%; right:3%; top:64%; font-size:54px;">Free plan</span>
+      </figure>
+      <div class="stack">
+        <h2 class="anim" style="--d:1; font-size:92px;">Người mới chọn<br><span class="hl">Free plan</span></h2>
+        <ul class="ticks">
+          <li class="anim" style="--d:2"><i class="ph-bold ph-shield-check"></i><span>Không bị tính phí cho đến khi tự nâng cấp</span></li>
+          <li class="anim" style="--d:3"><i class="ph-bold ph-hourglass-medium"></i><span>Kết thúc sau 6 tháng hoặc khi hết credit</span></li>
+          <li class="anim" style="--d:4"><i class="ph-bold ph-lock-key"></i><span>Chặn sẵn các dịch vụ đắt tiền, khó lỡ tay tiêu hết</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. Tạo tài khoản -->
+  <section class="slide">
+    <h2 class="anim">Tạo tài khoản <span class="hl">trong 6 bước</span></h2>
+    <div class="steps">
+      <div class="card anim" style="--d:1"><div class="n">1</div><p>Vào <code>aws.amazon.com/free</code>, chọn <code>Create free account</code></p></div>
+      <div class="card anim" style="--d:2"><div class="n">2</div><p>Nhập email, nhận mã xác nhận</p></div>
+      <div class="card anim" style="--d:3"><div class="n">3</div><p>Đặt mật khẩu mạnh cho tài khoản root</p></div>
+      <div class="card anim" style="--d:4"><div class="n">4</div><p>Chọn <code>Free plan</code></p></div>
+      <div class="card anim" style="--d:5"><div class="n">5</div><p>Nhập thông tin, thẻ và xác thực số điện thoại</p></div>
+      <div class="card accent anim" style="--d:6"><div class="n" style="color:var(--accent-ink)">6</div><p>Đăng nhập <strong>AWS Console</strong>. Xong!</p></div>
+    </div>
+  </section>
+
+  <!-- 14. MFA -->
+  <section class="slide">
+    <div class="split wide-right">
+      <figure class="meme anim tilt-l" style="aspect-ratio:702/395;">
+        <img src="assets/memes/roll-safe.jpg" alt="Meme chàng trai chỉ tay lên thái dương">
+        <span class="cap top" style="font-size:46px;">Không lo mất tài khoản</span>
+        <span class="cap bottom" style="font-size:46px;">nếu đã bật MFA</span>
+      </figure>
+      <div class="stack">
+        <h2 class="anim" style="--d:1">Việc đầu tiên:<br><span class="hl">bật MFA</span></h2>
+        <p class="lead anim" style="--d:2">Đăng nhập 2 lớp: ngoài mật khẩu, nhập thêm <strong>mã 6 số</strong> trên app điện thoại như Google Authenticator.</p>
+        <div class="chips anim" style="--d:3">
+          <span class="chip">Tên tài khoản</span><i class="ph-bold ph-caret-right" style="font-size:34px; color:var(--muted); align-self:center;"></i><span class="chip">Security credentials</span><i class="ph-bold ph-caret-right" style="font-size:34px; color:var(--muted); align-self:center;"></i><span class="chip">Assign MFA device</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. Console -->
+  <section class="slide">
+    <h2 class="anim">Đi một vòng <span class="hl">AWS Console</span></h2>
+    <div class="split" style="grid-template-columns: repeat(3, 1fr); gap:30px; align-items:stretch; margin-top:60px; flex:none;">
+      <div class="card anim stack" style="--d:1">
+        <i class="ph-bold ph-magnifying-glass" style="font-size:80px; color:var(--accent);"></i>
+        <h3>Thanh tìm kiếm</h3>
+        <p class="muted">Gõ tên dịch vụ để mở, ví dụ "S3" hay "EC2".</p>
+      </div>
+      <div class="card accent anim stack" style="--d:2">
+        <i class="ph-bold ph-globe-hemisphere-east" style="font-size:80px;"></i>
+        <h3>Chọn Region</h3>
+        <p class="muted">Ở Việt Nam chọn <strong>Asia Pacific (Singapore)</strong> cho gần.</p>
+      </div>
+      <div class="card anim stack" style="--d:3">
+        <i class="ph-bold ph-coins" style="font-size:80px; color:var(--accent);"></i>
+        <h3>Xem credit</h3>
+        <p class="muted">Tìm "Billing", vào mục Credits để xem còn bao nhiêu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16. Dịch vụ cơ bản -->
+  <section class="slide" style="padding-top:90px;">
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:40px;">
+      <h2 class="anim" style="font-size:92px;">7 dịch vụ <span class="hl">cần nhớ</span></h2>
+      <p class="anim muted" style="--d:1; font-size:30px; font-weight:700; padding-bottom:18px;">Cuối buổi có game vẽ lại đó!</p>
+    </div>
+    <div class="services">
+      <div class="card svc anim" style="--d:1"><i class="ph-bold ph-desktop-tower"></i><div class="name">EC2</div><div class="what">Thuê máy chủ ảo để chạy web, ứng dụng</div><div class="like">Máy tính trên mây</div></div>
+      <div class="card svc anim" style="--d:2"><i class="ph-bold ph-archive-box"></i><div class="name">S3</div><div class="what">Lưu ảnh, video, tài liệu</div><div class="like">Cái xô đựng file</div></div>
+      <div class="card svc accent anim" style="--d:3"><i class="ph-bold ph-lightning"></i><div class="name">Lambda</div><div class="what">Chạy code khi có việc, xong tự dừng</div><div class="like">Bật công tắc là chạy</div></div>
+      <div class="card svc anim" style="--d:4"><i class="ph-bold ph-table"></i><div class="name">RDS</div><div class="what">Lưu dữ liệu thành các bảng liên kết</div><div class="like">Bảng Excel nối nhau</div></div>
+      <div class="card svc w4 anim" style="--d:5"><i class="ph-bold ph-key"></i><div class="name">IAM</div><div class="what">Phân quyền ai được làm gì</div><div class="like">Chùm chìa khóa, mỗi người một chìa</div></div>
+      <div class="card svc w4 anim" style="--d:6"><i class="ph-bold ph-piggy-bank"></i><div class="name">AWS Budgets</div><div class="what">Cảnh báo khi chi phí vượt mức</div><div class="like">Heo đất có chuông báo</div></div>
+      <div class="card svc w4 anim" style="--d:7"><i class="ph-bold ph-robot"></i><div class="name">Amazon Bedrock</div><div class="what">Dùng model AI để chat, viết, tạo ảnh</div><div class="like">Robot biết trả lời</div></div>
+    </div>
+  </section>
+
+  <!-- 17. Nhận thêm credit -->
+  <section class="slide">
+    <h2 class="anim">Nhận thêm credit <span class="hl">ngay hôm nay</span></h2>
+    <div class="split" style="align-items:stretch; gap:30px; margin-top:56px; flex:none;">
+      <div class="card accent anim stack" style="--d:1">
+        <div class="display" style="font-size:120px; line-height:1;">+$20</div>
+        <h3>AWS Budgets</h3>
+        <p class="muted">Đặt cảnh báo chi phí, ví dụ vượt $1 thì gửi email báo mình.</p>
+      </div>
+      <div class="card anim stack" style="--d:2">
+        <div class="display hl" style="font-size:120px; line-height:1;">+$20</div>
+        <h3>Amazon Bedrock</h3>
+        <p class="muted">Vào playground, chọn model AI, gõ thử: "Viết lời chúc Giáng sinh cho CLB".</p>
+      </div>
+    </div>
+    <div class="anim" style="--d:3; margin-top:44px; display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
+      <span style="font-size:32px; font-weight:800;">Về nhà làm thêm, mỗi cái +$20:</span>
+      <span class="chip">EC2</span><span class="chip">Lambda</span><span class="chip">RDS</span><span class="chip">DynamoDB</span><span class="chip">Amplify</span>
+    </div>
+  </section>
+
+  <!-- 18. Nhớ xóa tài nguyên -->
+  <section class="slide">
+    <div class="split wide-left">
+      <div class="stack">
+        <h2 class="anim">Làm xong<br>nhớ <span class="hl">xóa</span></h2>
+        <p class="lead anim" style="--d:1">Máy chủ EC2, database, bucket còn chạy là còn trừ credit. Thực hành xong thì xóa, và luôn đặt Budget để được báo trước.</p>
+      </div>
+      <figure class="meme anim tilt-r" style="--d:2; aspect-ratio:480/601; max-height:820px; justify-self:center; width:100%; max-width:660px;">
+        <img src="assets/memes/harold.jpg" alt="Meme ông Harold cười gượng">
+        <span class="cap top" style="font-size:44px;">Quên xóa EC2 sau buổi lab</span>
+        <span class="cap bottom" style="font-size:44px;">Credit vẫn trừ đều đều</span>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 19. Kahoot -->
+  <section class="slide">
+    <div class="split">
+      <div class="stack">
+        <div class="kicker anim">Game 2</div>
+        <h2 class="anim" style="--d:1">Quiz <span class="hl">Kahoot</span></h2>
+        <ul class="ticks">
+          <li class="anim" style="--d:2"><i class="ph-bold ph-qr-code"></i><span>Quét mã QR, đặt tên kèm đội: "An - Đội 1"</span></li>
+          <li class="anim" style="--d:3"><i class="ph-bold ph-timer"></i><span>Mỗi câu 20 giây</span></li>
+          <li class="anim" style="--d:4"><i class="ph-bold ph-ranking"></i><span>Điểm đội = tổng điểm 3 người cao nhất</span></li>
+        </ul>
+      </div>
+      <figure class="meme anim tilt-r" style="--d:2; aspect-ratio:1/1; max-height:800px; justify-self:center; width:100%; max-width:800px;">
+        <img src="assets/memes/pikachu.jpg" alt="Meme Pikachu ngạc nhiên">
+        <span class="cap top ink" style="font-size:56px; top:8%;">Khi Kahoot hỏi đúng phần bạn vừa lướt điện thoại</span>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 20. Mentor -->
+  <section class="slide">
+    <div class="split wide-left">
+      <div class="stack">
+        <div class="kicker anim">Mentor chia sẻ</div>
+        <h2 class="anim" style="--d:1">Nghe người<br>đi trước <span class="hl">kể chuyện</span></h2>
+        <div class="chips anim" style="--d:2">
+          <span class="chip"><i class="ph-bold ph-path"></i>Lộ trình học cloud</span>
+          <span class="chip"><i class="ph-bold ph-certificate"></i>Chứng chỉ</span>
+          <span class="chip"><i class="ph-bold ph-briefcase"></i>Kinh nghiệm đi làm</span>
+        </div>
+      </div>
+      <div class="placeholder anim" style="--d:3; height:640px;"><i class="ph-bold ph-image"></i>Ảnh mentor<br>[Tên anh/chị]</div>
+    </div>
+  </section>
+
+  <!-- 21. Hỏi đáp -->
+  <section class="slide">
+    <div class="center">
+      <i class="ph-bold ph-hand-waving anim" style="font-size:170px; color:var(--accent);"></i>
+      <h1 class="anim" style="--d:1; margin-top:24px;">Hỏi gì cũng được</h1>
+      <p class="lead anim" style="--d:2; margin-top:28px; max-width:none;">Cứ giơ tay. Câu hỏi hay được <strong>+1 điểm</strong> cho đội.</p>
+    </div>
+  </section>
+
+  <!-- 22. Kỳ tới -->
+  <section class="slide">
+    <div class="split wide-left">
+      <div class="stack">
+        <h2 class="anim">Kỳ tới<br>ASBG <span class="hl">có gì?</span></h2>
+        <ul class="ticks">
+          <li class="anim" style="--d:1"><i class="ph-bold ph-calendar-check"></i><span>[Lịch sinh hoạt]</span></li>
+          <li class="anim" style="--d:2"><i class="ph-bold ph-books"></i><span>[Nhóm học chứng chỉ, dự án thực tế]</span></li>
+          <li class="anim" style="--d:3"><i class="ph-bold ph-chats-circle"></i><span>[Kênh liên lạc]</span></li>
+          <li class="anim" style="--d:4"><i class="ph-bold ph-tree-evergreen"></i><span>Nhớ treo điều ước cloud 2027 lên cây thông</span></li>
+        </ul>
+      </div>
+      <div class="placeholder anim" style="--d:3; aspect-ratio:1; max-width:560px; justify-self:center; width:100%;"><i class="ph-bold ph-qr-code"></i>Mã QR form đăng ký</div>
+    </div>
+  </section>
+
+  <!-- 23. Game 3 -->
+  <section class="slide">
+    <i class="ph-bold ph-paint-brush ghost-icon" style="font-size:640px; right:-60px; bottom:-60px;"></i>
+    <div class="kicker anim">Game 3</div>
+    <h2 class="anim" style="--d:1">Vẽ đoán<br><span class="hl">dịch vụ AWS</span></h2>
+    <p class="display anim" style="--d:2; font-size:58px; margin-top:30px;">Không chữ. Không nói. Chỉ vẽ.</p>
+    <div class="chips" style="margin-top:50px; max-width:1300px;">
+      <span class="chip anim" style="--d:3"><i class="ph-bold ph-cards"></i>Bốc thẻ, vẽ cho đồng đội đoán</span>
+      <span class="chip anim" style="--d:4"><i class="ph-bold ph-timer"></i>Mỗi lượt 1 phút</span>
+      <span class="chip anim" style="--d:5"><i class="ph-bold ph-check-circle"></i>Đoán đúng +2 điểm</span>
+      <span class="chip anim" style="--d:6"><i class="ph-bold ph-arrows-left-right"></i>Hết giờ, đội kia đoán, đúng +1</span>
+    </div>
+  </section>
+
+  <!-- 24. Tổng kết -->
+  <section class="slide">
+    <div class="center">
+      <i class="ph-bold ph-gift anim" style="font-size:160px; color:var(--accent);"></i>
+      <h1 class="anim" style="--d:1; margin-top:20px;">Đội chiến thắng là...</h1>
+      <div class="anim" style="--d:2; display:flex; gap:40px; margin-top:56px;">
+        <div class="card" style="min-width:420px;"><div class="display" style="font-size:56px;">Đội 1</div><div class="big-num" style="font-size:150px;">?</div></div>
+        <div class="card" style="min-width:420px;"><div class="display" style="font-size:56px;">Đội 2</div><div class="big-num" style="font-size:150px;">?</div></div>
+      </div>
+      <p class="lead anim" style="--d:3; margin-top:44px; max-width:none;">Và không ai về tay không, có quà nhỏ cho tất cả mọi người.</p>
+    </div>
+  </section>
+
+  <!-- 25. Cảm ơn -->
+  <section class="slide">
+    <i class="ph-bold ph-snowflake ghost-icon" style="font-size:560px; left:-120px; top:-80px;"></i>
+    <i class="ph-bold ph-snowflake ghost-icon" style="font-size:420px; right:-60px; bottom:-60px;"></i>
+    <div class="center">
+      <p class="lead anim" style="max-width:none;">Cảm ơn mọi người đã đến chiều nay</p>
+      <h1 class="anim" style="--d:1; font-size:200px; margin-top:20px;">AWS Builder<br><span class="hl">2027!</span></h1>
+      <p class="lead anim" style="--d:2; margin-top:36px; max-width:none;">Nhớ điền form feedback, rồi ra chụp ảnh chung nhé.</p>
+    </div>
+  </section>
+
+  <div class="brand"><i class="ph-bold ph-cloud"></i>ASBG FPT</div>
+  <div class="bar" id="bar"></div>
+</main>
+
+<script>
+(() => {
+  const stage = document.getElementById("stage");
+  const bar = document.getElementById("bar");
+  const slides = [...document.querySelectorAll(".slide")];
+  let current = 0;
+
+  function fit() {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+
+  function go(n) {
+    current = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, i) => el.classList.toggle("active", i === current));
+    bar.style.transform = `scaleX(${(current + 1) / slides.length})`;
+    history.replaceState(null, "", "#" + (current + 1));
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); go(current + 1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(current - 1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(slides.length - 1);
+    else if (e.key.toLowerCase() === "f") {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (e.button !== 0) return;
+    go(e.clientX > window.innerWidth / 3 ? current + 1 : current - 1);
+  });
+
+  window.addEventListener("resize", fit);
+  fit();
+  go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+
+  // Tuyết rơi nhẹ phía sau slide
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.getElementById("snow");
+  if (reduce || !canvas) return;
+  const ctx = canvas.getContext("2d");
+  let flakes = [];
+  function resize() {
+    canvas.width = window.innerWidth * devicePixelRatio;
+    canvas.height = window.innerHeight * devicePixelRatio;
+    const count = Math.round((window.innerWidth * window.innerHeight) / 16000);
+    flakes = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: (Math.random() * 2.2 + 0.8) * devicePixelRatio,
+      v: (Math.random() * 0.5 + 0.25) * devicePixelRatio,
+      w: Math.random() * Math.PI * 2,
+    }));
+  }
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(240, 245, 255, 0.55)";
+    for (const f of flakes) {
+      f.y += f.v;
+      f.w += 0.01;
+      f.x += Math.sin(f.w) * 0.3 * devicePixelRatio;
+      if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  tick();
+})();
+</script>
+</body>
+</html>
